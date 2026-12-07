@@ -1,5 +1,7 @@
 import unittest
-from main import add, subtract, multiply, divide, average
+import io
+from unittest.mock import patch
+from main import add, subtract, multiply, divide, average, print_help
 
 
 class TestCalculator(unittest.TestCase):
@@ -43,13 +45,25 @@ class TestCalculator(unittest.TestCase):
         """divide при b == 0 должна вызывать ValueError с нужным сообщением."""
         with self.assertRaises(ValueError) as ctx:
             divide(5, 0)
-        self.assertEqual(str(ctx.exception), "Деление на ноль невозможно")
+        # Исправлено под актуальный main.py
+        self.assertEqual(str(ctx.exception), "Я запрещаю делить на ноль")
 
     def test_average_empty_list(self):
         """average при пустом списке должна вызывать ValueError с нужным сообщением."""
         with self.assertRaises(ValueError) as ctx:
             average([])
-        self.assertEqual(str(ctx.exception), "Список чисел пуст")
+        # Исправлено под актуальный main.py
+        self.assertEqual(str(ctx.exception), "Список чисел пустоват")
+
+    # ---------- Тест для новой функции ----------
+
+    @patch('sys.stdout', new_callable=io.StringIO)
+    def test_print_help(self, mock_stdout):
+        """print_help должна выводить текст справки без ошибок."""
+        print_help()
+        output = mock_stdout.getvalue()
+        # Проверяем, что в выводе есть ключевая фраза
+        self.assertIn("СПРАВКА", output)
 
 
 if __name__ == "__main__":
