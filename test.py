@@ -46,7 +46,7 @@ class TestCalculator(unittest.TestCase):
         with self.assertRaises(ValueError) as ctx:
             divide(5, 0)
         # Исправлено под актуальный main.py
-        self.assertEqual(str(ctx.exception), "Я запрещаю делить на ноль")
+        self.assertEqual(str(ctx.exception), "Ошибка: На ноль делить не получиться")
 
     def test_average_empty_list(self):
         """average при пустом списке должна вызывать ValueError с нужным сообщением."""
