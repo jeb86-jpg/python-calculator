@@ -12,7 +12,7 @@ def multiply(a, b):
 
 def divide(a, b):
     if b == 0:
-        raise ValueError("Я запрещаю делить на ноль")
+        raise ValueError("Ошибка: На ноль делить не получиться")
     return a / b
 
 
