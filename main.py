@@ -18,5 +18,5 @@ def divide(a, b):
 
 def average(numbers):
     if not numbers:
-        raise ValueError("Список чисел пуст")
+        raise ValueError("Список чисел пустоват")
     return sum(numbers) / len(numbers)
