@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Проверка защиты от XSS</title>
+</head>
+<body>
+    <h3>Безопасный вывод комментария</h3>
+    <input type="text" id="commentInput" placeholder="Введите комментарий">
+    <button onclick="showComment()">Отобразить</button>
+    <p>Результат: <span id="output"></span></p>
+
+    <script>function showComment() {
+      const userInput = document.getElementById("commentInput").value;
+      document.getElementById("output").textContent = userInput;
+    }</script>
+</body>
+</html>

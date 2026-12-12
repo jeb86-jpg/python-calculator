@@ -1,0 +1,8 @@
+.git
+.venv
+__pychache__
+*.pyc
+.env
+practice5
+backups
+docs

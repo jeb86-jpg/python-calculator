@@ -1,0 +1,9 @@
+name: Calculator
+version: "1.0"
+developer: Student
+features:
+  - add
+  - subtract
+  - multiply
+  - divide
+debug: false
