@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            /* Настройка фона */
+            background-image: url('background.gif');
+            background-size: cover; /* Возвращаем на весь экран */
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #7bd3e8;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            /* Убираем флекс-выравнивание, так как калькулятор теперь будет "плавать" */
+            min-height: 100vh;
+            overflow: hidden; /* Запрещаем появляться полосам прокрутки при перетаскивании */
+            position: relative;
+        }
+
+        /* Обертка калькулятора получает абсолютное позиционирование */
+        .wrapper {
+            position: absolute;
+            top: 50px;
+            right: 50px; /* Начальное положение */
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            /* Добавим плавности при отпускании, но уберем при перетаскивании в JS */
+            transition: box-shadow 0.3s;
+        }
+
+        .calculator {
+            background-color: #fff;
+            width: 380px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        /* Экран становится ручкой для перетаскивания */
+        .display {
+            background-color: #fff;
+            padding: 25px;
+            text-align: right;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            cursor: grab; /* Курсор-рука */
+            user-select: none; /* Запрещаем выделять текст при перетаскивании */
+        }
+
+            .display:active {
+                cursor: grabbing; /* Курсор-сжатая рука при клике */
+            }
+
+        .expression {
+            font-size: 28px;
+            color: #666;
+            min-height: 35px;
+            word-wrap: break-word;
+        }
+
+        .result {
+            font-size: 52px;
+            color: #d15671;
+            margin-top: 5px;
+            font-weight: 300;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        button {
+            border: none;
+            outline: none;
+            font-size: 26px;
+            padding: 25px 0;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .btn-num {
+            background-color: #bd5d6d;
+        }
+
+            .btn-num:hover {
+                background-color: #a94d5d;
+            }
+
+        .btn-op {
+            background-color: #a54353;
+        }
+
+            .btn-op:hover {
+                background-color: #8c3241;
+            }
+
+        .btn-eq {
+            background-color: #c95d72;
+        }
+
+            .btn-eq:hover {
+                background-color: #b24c60;
+            }
+
+        .btn-action {
+            background-color: #8f3a49;
+        }
+
+            .btn-action:hover {
+                background-color: #732b37;
+            }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        /* Блок для практики */
+        .practice-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+            .practice-box h3 {
+                font-size: 14px;
+                margin-bottom: 10px;
+                color: #333;
+            }
+
+        .btn-check {
+            background-color: #4CAF50;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+            .btn-check:hover {
+                background-color: #45a049;
+            }
+
+        #json-result {
+            font-family: monospace;
+            font-size: 12px;
+            color: #333;
+            background: #f1f1f1;
+            padding: 10px;
+            border-radius: 5px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Весь калькулятор теперь в обертке, которую мы будем двигать -->
+    <div class="wrapper" id="draggableWrapper">
+        <div class="calculator">
+            <!-- За этот блок (display) мы будем таскать калькулятор -->
+            <div class="display" id="dragHandle">
+                <div class="expression" id="expression"></div>
+                <div class="result" id="result">0</div>
+            </div>
+            <div class="buttons">
+                <button class="btn-action span-2" id="btn-clear">C</button>
+                <button class="btn-action" id="btn-backspace">⌫</button>
+                <button class="btn-op" data-op="/">÷</button>
+
+                <button class="btn-num" data-val="7">7</button>
+                <button class="btn-num" data-val="8">8</button>
+                <button class="btn-num" data-val="9">9</button>
+                <button class="btn-op" data-op="*">×</button>
+
+                <button class="btn-num" data-val="4">4</button>
+                <button class="btn-num" data-val="5">5</button>
+                <button class="btn-num" data-val="6">6</button>
+                <button class="btn-op" data-op="-">-</button>
+
+                <button class="btn-num" data-val="1">1</button>
+                <button class="btn-num" data-val="2">2</button>
+                <button class="btn-num" data-val="3">3</button>
+                <button class="btn-op" data-op="+">+</button>
+
+                <button class="btn-num" data-val=".">,</button>
+                <button class="btn-num" data-val="0">0</button>
+                <button class="btn-eq" id="btn-equal">=</button>
+                <button class="btn-op" style="visibility: hidden;"></button>
+            </div>
+        </div>
+
+        <div class="practice-box">
+            <h3>Проверка HTTP-запроса</h3>
+            <button class="btn-check" id="checkBtn">Запросить data.json</button>
+            <div id="json-result">Ожидание...</div>
+        </div>
+    </div>
+
+    <script>
+                // === 1. ЛОГИКА ПЕРЕТАСКИВАНИЯ (DRAG & DROP) ===
+                const wrapper = document.getElementById('draggableWrapper');
+                const dragHandle = document.getElementById('dragHandle');
+
+                let isDragging = false;
+                let offsetX = 0;
+                let offsetY = 0;
+
+                // Когда зажимаем мышь на экране калькулятора
+                dragHandle.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+
+                    // Вычисляем, за какую точку мы зацепили элемент
+                    const rect = wrapper.getBoundingClientRect();
+                    offsetX = e.clientX - rect.left;
+                    offsetY = e.clientY - rect.top;
+
+                    // Отключаем анимацию теней, чтобы не тормозило при движении
+                    wrapper.style.transition = 'none';
+                });
+
+                // Когда двигаем мышь по экрану
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+
+                    // Вычисляем новые координаты
+                    let newX = e.clientX - offsetX;
+                    let newY = e.clientY - offsetY;
+
+                    // Применяем новые координаты
+                    wrapper.style.left = `${newX}px`;
+                    wrapper.style.top = `${newY}px`;
+
+                    // Убираем привязку к правому краю, так как теперь управляем через left
+                    wrapper.style.right = 'auto';
+                });
+
+                // Когда отпускаем кнопку мыши
+                document.addEventListener('mouseup', () => {
+                    isDragging = false;
+                    wrapper.style.transition = 'box-shadow 0.3s'; // Возвращаем анимацию
+                });
+
+
+                // === 2. ЛОГИКА КАЛЬКУЛЯТОРА ===
+                let currentInput = "";
+                let previousInput = "";
+                let operator = null;
+                let shouldResetScreen = false;
+
+                const expressionEl = document.getElementById("expression");
+                const resultEl = document.getElementById("result");
+
+                document.querySelectorAll('.btn-num').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const val = button.getAttribute('data-val');
+                        if (val === '.' && currentInput.includes('.')) return;
+                        if (shouldResetScreen) {
+                            currentInput = "";
+                            shouldResetScreen = false;
+                        }
+                        currentInput += val;
+                        updateDisplay();
+                    });
+                });
+
+                document.querySelectorAll('.btn-op').forEach(button => {
+                    button.addEventListener('click', () => {
+                        if (currentInput === "" && previousInput === "") return;
+                        if (currentInput !== "") {
+                            if (previousInput !== "") calculate(false);
+                            previousInput = currentInput;
+                            currentInput = "";
+                        }
+                        operator = button.getAttribute('data-op');
+                        updateDisplay();
+                    });
+                });
+
+                document.getElementById('btn-equal').addEventListener('click', () => {
+                    if (currentInput === "" || previousInput === "" || !operator) return;
+                    calculate(true);
+                });
+
+                document.getElementById('btn-clear').addEventListener('click', () => {
+                    currentInput = "";
+                    previousInput = "";
+                    operator = null;
+                    expressionEl.textContent = "";
+                    resultEl.textContent = "0";
+                });
+
+                document.getElementById('btn-backspace').addEventListener('click', () => {
+                    if (shouldResetScreen) return;
+                    currentInput = currentInput.slice(0, -1);
+                    updateDisplay();
+                });
+
+                function calculate(isFinal) {
+                    let a = parseFloat(previousInput);
+                    let b = parseFloat(currentInput);
+                    let res = 0;
+                    if (isNaN(a) || isNaN(b)) return;
+
+                    switch (operator) {
+                        case '+': res = a + b; break;
+                        case '-': res = a - b; break;
+                        case '*': res = a * b; break;
+                        case '/':
+                            if (b === 0) { resultEl.textContent = "Ошибка"; return; }
+                            res = a / b; break;
+                    }
+
+                    res = Math.round(res * 10000) / 10000;
+
+                    if (isFinal) {
+                        expressionEl.textContent = `${previousInput} ${operator === '/' ? '÷' : operator === '*' ? '×' : operator} ${currentInput} =`;
+                        resultEl.textContent = res.toString().replace('.', ',');
+                        currentInput = res.toString();
+                        previousInput = "";
+                        operator = null;
+                        shouldResetScreen = true;
+                    } else {
+                        resultEl.textContent = res.toString().replace('.', ',');
+                        currentInput = res.toString();
+                    }
+                }
+
+                function updateDisplay() {
+                    let displayInput = currentInput.replace('.', ',');
+                    resultEl.textContent = displayInput || "0";
+                    if (operator) {
+                        let displayOp = operator === '/' ? '÷' : operator === '*' ? '×' : operator;
+                        expressionEl.textContent = `${previousInput.replace('.', ',')} ${displayOp}`;
+                    } else {
+                        expressionEl.textContent = "";
+                    }
+                }
+
+                // === 3. ЛОГИКА ПРОВЕРКИ HTTP ===
+                document.getElementById("checkBtn").addEventListener("click", async () => {
+                    const output = document.getElementById("json-result");
+                    output.textContent = "Загрузка...";
+                    output.style.color = "#333";
+                    try {
+                        const response = await fetch("data.json");
+                        if (!response.ok) throw new Error("HTTP " + response.status);
+                        const data = await response.json();
+                        output.textContent = `status: ${data.status}\nmessage: ${data.message}`;
+                        output.style.color = "green";
+                    } catch (error) {
+                        output.textContent = "Ошибка: " + error.message;
+                        output.style.color = "red";
+                    }
+                });
+    </script>
+</body>
+</html>

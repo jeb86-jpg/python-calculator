@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project>
+  <name>Calculator</name>
+  <version>1.0</version>
+  <developer>Student</developer>
+  <features>
+    <feature>add</feature>
+    <feature>subtract</feature>
+    <feature>multiply</feature>
+    <feature>divide</feature>
+  </features>
+  <debug>false</debug>
+</project>
